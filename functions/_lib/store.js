@@ -95,7 +95,7 @@ export async function updateProfile(env, userId, { handle, displayName, avatarUr
 /* ---------- campaigns ---------- */
 
 const CAMPAIGN_COLS = `id, user_id, slug, title, description, resource_url, resource_label,
-  resource_kind, profile_url, post_url, accent, status, created_at, updated_at`;
+  resource_kind, profile_url, post_url, gate, accent, status, created_at, updated_at`;
 export async function listCampaigns(env, userId) {
   const { results } = await db(env)
     .prepare(`SELECT ${CAMPAIGN_COLS} FROM campaigns WHERE user_id = ? ORDER BY created_at DESC`)
@@ -115,7 +115,7 @@ export async function getCampaignBySlug(env, slug) {
   return db(env)
     .prepare(
       `SELECT c.id, c.user_id, c.slug, c.title, c.description, c.resource_url, c.resource_label,
-              c.resource_kind, c.profile_url, c.post_url, c.accent, c.status,
+              c.resource_kind, c.profile_url, c.post_url, c.gate, c.accent, c.status,
               c.created_at, c.updated_at,
               u.handle, u.display_name, u.avatar_url
          FROM campaigns c JOIN users u ON u.id = c.user_id
@@ -138,12 +138,12 @@ export async function insertCampaign(env, c) {
   await db(env)
     .prepare(
       `INSERT INTO campaigns (id, user_id, slug, title, description, resource_url, resource_label,
-        resource_kind, profile_url, post_url, accent, status, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        resource_kind, profile_url, post_url, gate, accent, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       c.id, c.user_id, c.slug, c.title, c.description, c.resource_url, c.resource_label,
-      c.resource_kind, c.profile_url, c.post_url, c.accent, c.status || "live", now, now
+      c.resource_kind, c.profile_url, c.post_url, c.gate, c.accent, c.status || "live", now, now
     )
     .run();
 }
@@ -152,13 +152,13 @@ export async function updateCampaign(env, id, userId, c) {
   const res = await db(env)
     .prepare(
       `UPDATE campaigns SET slug = ?, title = ?, description = ?, resource_url = ?,
-        resource_label = ?, resource_kind = ?, profile_url = ?, post_url = ?, accent = ?,
+        resource_label = ?, resource_kind = ?, profile_url = ?, post_url = ?, gate = ?, accent = ?,
         status = ?, updated_at = ?
        WHERE id = ? AND user_id = ?`
     )
     .bind(
       c.slug, c.title, c.description, c.resource_url, c.resource_label, c.resource_kind,
-      c.profile_url, c.post_url, c.accent, c.status, Date.now(), id, userId
+      c.profile_url, c.post_url, c.gate, c.accent, c.status, Date.now(), id, userId
     )
     .run();
   return res.meta && res.meta.changes > 0;
@@ -174,7 +174,17 @@ export async function deleteCampaign(env, id, userId) {
 
 /* ---------- events ---------- */
 
-export const EVENT_KINDS = ["view", "profile", "post", "resource"];
+/**
+ * What can be counted. The first four are the page's own clicks; the two gate
+ * steps record that a visitor reached the paste and the follow ask. They are
+ * separate actions, so each dedupes on its own visitor-day like the rest.
+ */
+export const EVENT_KINDS = ["view", "profile", "post", "resource", "gate_link", "gate_follow"];
+
+/** Every counter the dashboard knows about, in one shape. */
+function emptyCounts() {
+  return { view: 0, profile: 0, post: 0, resource: 0, gate_link: 0, gate_follow: 0 };
+}
 
 /**
  * Record one interaction. Returns false when this visitor already produced the
@@ -214,8 +224,8 @@ export function visitorFor(request, env) {
  * Rates are computed by the caller so the denominator stays explicit.
  */
 export async function campaignStats(env, campaignId) {
-  const totals = { view: 0, profile: 0, post: 0, resource: 0 };
-  const uniques = { view: 0, profile: 0, post: 0, resource: 0 };
+  const totals = emptyCounts();
+  const uniques = emptyCounts();
 
   const totalsRows = await db(env)
     .prepare("SELECT kind, COUNT(*) AS n FROM events WHERE campaign_id = ? GROUP BY kind")
@@ -251,7 +261,7 @@ export async function campaignStats(env, campaignId) {
     .prepare(
       `SELECT COUNT(*) AS n FROM (
          SELECT day, visitor FROM events
-          WHERE campaign_id = ? AND kind != 'view' AND visitor != ''
+          WHERE campaign_id = ? AND kind IN ('profile', 'post', 'resource') AND visitor != ''
           GROUP BY day, visitor
        )`
     )
@@ -262,7 +272,7 @@ export async function campaignStats(env, campaignId) {
   const byDay = new Map();
   for (let i = 0; i < 14; i++) {
     const d = utcDay(new Date(Date.now() - (13 - i) * 86400000));
-    byDay.set(d, { day: d, view: 0, profile: 0, post: 0, resource: 0 });
+    byDay.set(d, { day: d, ...emptyCounts() });
   }
   for (const row of dayRows.results || []) {
     const slot = byDay.get(row.day);
@@ -289,7 +299,7 @@ export async function statsForUser(env, userId) {
   for (const row of results || []) {
     let entry = map.get(row.campaign_id);
     if (!entry) {
-      entry = { view: 0, profile: 0, post: 0, resource: 0 };
+      entry = emptyCounts();
       map.set(row.campaign_id, entry);
     }
     if (row.kind in entry) entry[row.kind] = row.n;
@@ -304,7 +314,9 @@ export async function lifetimeStats(env, userId) {
          SUM(CASE WHEN e.kind = 'view' THEN 1 ELSE 0 END) AS views,
          SUM(CASE WHEN e.kind = 'resource' THEN 1 ELSE 0 END) AS resources,
          SUM(CASE WHEN e.kind = 'profile' THEN 1 ELSE 0 END) AS profiles,
-         SUM(CASE WHEN e.kind = 'post' THEN 1 ELSE 0 END) AS posts
+         SUM(CASE WHEN e.kind = 'post' THEN 1 ELSE 0 END) AS posts,
+         SUM(CASE WHEN e.kind = 'gate_link' THEN 1 ELSE 0 END) AS gateLinks,
+         SUM(CASE WHEN e.kind = 'gate_follow' THEN 1 ELSE 0 END) AS gateFollows
        FROM events e JOIN campaigns c ON c.id = e.campaign_id
        WHERE c.user_id = ?`
     )
@@ -315,6 +327,8 @@ export async function lifetimeStats(env, userId) {
     resource: (row && row.resources) || 0,
     profile: (row && row.profiles) || 0,
     post: (row && row.posts) || 0,
+    gate_link: (row && row.gateLinks) || 0,
+    gate_follow: (row && row.gateFollows) || 0,
   };
 }
 

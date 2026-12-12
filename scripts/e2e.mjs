@@ -158,6 +158,7 @@ async function main() {
   ok("derives a readable slug", slug === "claude-code-skill-pack", `got ${slug}`);
   ok("normalises the post URL", campaign && campaign.post_url === "https://x.com/testcreator/status/1234567890123456789");
   ok("keeps the accent", campaign && campaign.accent === "moss");
+  ok("starts behind the follower gate", campaign && campaign.gate === "follow", `gate=${campaign && campaign.gate}`);
 
   r = await req("/api/campaign", { method: "POST", json: good, jar });
   const second = r.data && r.data.campaign;
@@ -172,6 +173,9 @@ async function main() {
   ok("escapes the description", r.text.includes("Three skills I use daily."));
   ok("applies the chosen accent", r.text.includes('class="pub accent-moss"'), (r.text.match(/<body class="[^"]*"/) || [])[0]);
   ok("sets a no-store policy", (r.headers.get("cache-control") || "").includes("no-store"));
+  ok("gates a new campaign by default", r.text.includes('data-gate="follow"'), "no gate in page");
+  ok("renders the paste step", r.text.includes('id="gate-post"'));
+  ok("opens X's own follow window", r.text.includes("https://x.com/intent/follow?screen_name=testcreator"));
 
   r = await req("/c/does-not-exist");
   ok("404s an unknown campaign", r.status === 404);
@@ -236,6 +240,36 @@ async function main() {
 
   r = await req(`/api/stats/summary`, { jar });
   ok("summary requires and returns totals", r.status === 200 && r.data.totals && r.data.totals.resource >= 1);
+
+  section("Follower gate");
+  const gateUA = `${UA} Edg/126.0.0.0`;
+  r = await req("/api/gate", { method: "POST", json: { slug, step: "link" }, ua: gateUA });
+  ok("records the paste step", r.status === 200, `status ${r.status}`);
+  r = await req("/api/gate", { method: "POST", json: { slug, step: "link" }, ua: gateUA });
+  ok("collapses a repeated paste into one visitor-day", r.status === 200);
+  r = await req("/api/gate", { method: "POST", json: { slug, step: "follow" }, ua: gateUA });
+  ok("records the follow step", r.status === 200);
+  r = await req("/api/gate", {
+    method: "POST",
+    json: { slug, step: "follow" },
+    headers: { Origin: "https://evil.example" },
+    ua: gateUA,
+  });
+  ok("rejects a cross-origin gate beacon", r.status === 403);
+  r = await req("/api/gate", { method: "POST", json: { slug, step: "nope" }, ua: gateUA });
+  ok("ignores an unknown gate step", r.status === 200 && r.data && r.data.counted === false);
+
+  r = await req(`/api/stats/${campaign.id}`, { jar });
+  ok("counts one paste per visitor-day", r.data.stats.totals.gate_link === 1, `gate_link=${r.data.stats.totals.gate_link}`);
+  ok("counts one follow per visitor-day", r.data.stats.totals.gate_follow === 1, `gate_follow=${r.data.stats.totals.gate_follow}`);
+
+  r = await req("/api/campaign", { method: "PUT", json: { ...good, id: campaign.id, gate: "off" }, jar });
+  ok("turns the gate off on request", r.status === 200 && r.data.campaign.gate === "off", `status ${r.status}`);
+  r = await req(`/c/${slug}`);
+  ok("a direct-link campaign has no gate", !r.text.includes('data-gate="follow"'));
+  ok("a direct-link campaign still has the resource", r.text.includes(`/t/${slug}/resource`));
+  r = await req("/api/gate", { method: "POST", json: { slug, step: "link" }, ua: `${UA} Edg/125.0.0.0` });
+  ok("does not count a gate step on a direct page", r.status === 200 && r.data.counted === false);
 
   section("Editing");
   r = await req("/api/campaign", {

@@ -680,6 +680,18 @@ body:has(.app) .app {
   white-space: pre-line;
 }
 
+.mini-gate {
+  margin-top: 10px;
+  padding: 6px 8px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-sm);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: var(--ink-3);
+}
+
 .mini-btn {
   margin-top: 15px;
   height: 38px;

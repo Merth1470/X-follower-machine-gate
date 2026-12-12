@@ -13,3 +13,5 @@ Thumbs.db
 # Local screenshots from browser checks
 tmp-*.png
 shot-*.png
+gate-*.png
+landing-screenshot.png

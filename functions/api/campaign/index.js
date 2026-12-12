@@ -25,6 +25,7 @@ import {
 
 const ACCENTS = ["ember", "moss", "slate", "plum"];
 const KINDS = ["file", "repo", "prompts", "template", "guide", "link"];
+const GATES = ["follow", "off"];
 
 function bad(message, field) {
   return json({ error: message, field: field || null }, 422);
@@ -65,6 +66,9 @@ async function validate(env, body, { currentId = "" } = {}) {
   const accent = ACCENTS.includes(body.accent) ? body.accent : "ember";
   const kind = KINDS.includes(body.resource_kind) ? body.resource_kind : "link";
   const status = body.status === "paused" ? "paused" : "live";
+  // New campaigns start behind the gate; the editor exposes the switch. An edit
+  // of an old campaign sends its current value, so nothing turns on by itself.
+  const gate = GATES.includes(body.gate) ? body.gate : "follow";
 
   // Slug: use the creator's if they typed one, else derive from the title, then
   // make it unique with a short suffix. Stable once created.
@@ -95,6 +99,7 @@ async function validate(env, body, { currentId = "" } = {}) {
       resource_kind: kind,
       profile_url: profile.url,
       post_url: postUrl,
+      gate,
       accent,
       status,
     },
@@ -146,7 +151,7 @@ export async function onRequestPut({ request, env }) {
   const existing = await getCampaign(env, id, user.id);
   if (!existing) return json({ error: "That campaign no longer exists." }, 404);
 
-  const { value, error, field } = await validate(env, { ...body, slug: body.slug || existing.slug }, {
+  const { value, error, field } = await validate(env, { ...body, slug: body.slug || existing.slug, gate: body.gate || existing.gate }, {
     currentId: id,
   });
   if (error) return bad(error, field);

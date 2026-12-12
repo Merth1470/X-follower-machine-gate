@@ -33,6 +33,7 @@ export function renderForm(campaign, { user = null } = {}) {
     resource_kind: "file",
     profile_url: user && user.handle ? `https://x.com/${user.handle}` : "",
     post_url: "",
+    gate: "follow",
     accent: "ember",
     status: "live",
     slug: "",
@@ -139,6 +140,15 @@ export function renderForm(campaign, { user = null } = {}) {
         </div>
       </div>
 
+      <div class="field">
+        <span class="label">Before the file opens</span>
+        <div class="seg">
+          <label><input type="radio" name="gate" value="follow"${v.gate === "follow" ? " checked" : ""}><span>Follower gate</span></label>
+          <label><input type="radio" name="gate" value="off"${v.gate === "off" ? " checked" : ""}><span>Direct link</span></label>
+        </div>
+        <p class="hint">The gate asks for the link of the post they came from, then opens X's follow window, then the file. It uses the X handle on your account. Direct link opens the file straight away.</p>
+      </div>
+
       <div class="field mb-0">
         <span class="label">Accent</span>
         <div class="accents">${accents}</div>
@@ -175,6 +185,7 @@ export function renderPreview({ user = null } = {}) {
         <div class="mini-kind" id="mini-kind">File</div>
         <div class="mini-title" id="mini-title">Your title appears here</div>
         <p class="mini-desc" id="mini-desc" hidden></p>
+        <p class="mini-gate" id="mini-gate">Follower gate — paste the post link, then follow</p>
         <div class="mini-btn" id="mini-btn">Open the file</div>
       </div>
     </div>

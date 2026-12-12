@@ -86,6 +86,49 @@ export function renderCampaign(campaign, { origin }) {
     ? `Open ${escape(campaign.resource_label)}`
     : `Open the ${escape(kind.toLowerCase())}`;
 
+  const resourceMeta = `<p class="res-meta">Opens on ${escape(
+    campaign.resource_host || shortHost(campaign.resource_url) || "the creator's site"
+  )} in a new tab</p>`;
+
+  // The direct link is always in the page. With JavaScript on, the gate hides it
+  // until the visitor has pasted the post link and been offered the follow. With
+  // JavaScript off, it stays visible and the gate is an ask next to it.
+  const direct = `<div class="res-direct" data-direct>
+          <a class="res-act" href="/t/${attr(campaign.slug)}/resource" target="_blank" rel="noopener">
+            ${icon("download", 16)}${actionLabel}
+          </a>
+          ${resourceMeta}
+        </div>`;
+
+  const followIntent = `https://x.com/intent/follow?screen_name=${encodeURIComponent(campaign.handle || "")}`;
+  const gated = campaign.gate === "follow" && Boolean(campaign.handle);
+
+  const gate = gated
+    ? `<section class="gate" data-gate="follow" aria-labelledby="gate-heading">
+          <div class="gate-panel" data-panel="1">
+            <p class="gate-step">Step 1 of 2</p>
+            <h2 class="gate-label" id="gate-heading">Paste the link of the post you came from</h2>
+            <div class="gate-field">
+              <input class="gate-input" id="gate-post" type="url" inputmode="url" autocomplete="off"
+                     spellcheck="false" placeholder="https://x.com/…/status/…"
+                     aria-describedby="gate-why gate-error">
+              <button class="gate-go" type="button" data-gate-next>Continue</button>
+            </div>
+            <p class="gate-error" id="gate-error" role="alert" data-gate-error hidden></p>
+            <p class="gate-note" id="gate-why">Tap ••• on the post, then Copy link. The paste tells the post where its readers came from; this page only records that the step happened.</p>
+          </div>
+          <div class="gate-panel" data-panel="2" hidden>
+            <p class="gate-step">Step 2 of 2</p>
+            <h2 class="gate-label">Follow @${escape(campaign.handle)} to open the file</h2>
+            <a class="gate-follow" href="${attr(followIntent)}" target="_blank" rel="noopener" data-gate-follow>
+              ${icon("user", 16)}<span>Follow @${escape(campaign.handle)} on X</span>
+            </a>
+            <button class="gate-skip" type="button" data-gate-unlock>I've followed &mdash; open the file</button>
+            <p class="gate-note">X opens its own follow window. Nothing here checks whether you followed, and no account is created on this page.</p>
+          </div>
+        </section>`
+    : "";
+
   const body = `<div class="pub-wrap">
     <div class="pub-body">
       ${creator}
@@ -95,10 +138,8 @@ export function renderCampaign(campaign, { origin }) {
           <div class="res-kind"><span class="dot" aria-hidden="true"></span><span class="tag">${escape(kind)}</span></div>
           <h1 class="res-title">${escape(campaign.title)}</h1>
           ${campaign.description ? `<p class="res-desc">${escape(campaign.description)}</p>` : ""}
-          <a class="res-act" href="/t/${attr(campaign.slug)}/resource" target="_blank" rel="noopener">
-            ${icon("download", 16)}${actionLabel}
-          </a>
-          <p class="res-meta">Opens on ${escape(campaign.resource_host || shortHost(campaign.resource_url) || "the creator's site")} in a new tab</p>
+          ${direct}
+          ${gate}
         </article>
         <div class="shelf-edge" aria-hidden="true"></div>
       </main>

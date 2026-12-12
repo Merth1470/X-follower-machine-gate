@@ -112,6 +112,24 @@ export async function onRequestGet({ request, env, params }) {
   const viewsLabel = `${totals.view} view${totals.view === 1 ? "" : "s"}`;
 
   const rateRows = [
+    ...(campaign.gate === "follow"
+      ? [
+          {
+            label: "Post link pasted",
+            num: totals.gate_link,
+            denom: viewsLabel,
+            value: rate(totals.gate_link, totals.view),
+            note: "Share of views that reached the paste step.",
+          },
+          {
+            label: "Follow opened",
+            num: totals.gate_follow,
+            denom: viewsLabel,
+            value: rate(totals.gate_follow, totals.view),
+            note: "Share of views that opened the follow step. A follow is never verified.",
+          },
+        ]
+      : []),
     {
       label: "Download",
       num: totals.resource,

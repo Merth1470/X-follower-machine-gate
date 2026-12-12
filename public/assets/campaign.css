@@ -233,6 +233,161 @@ body.pub.accent-plum {
   text-align: center;
 }
 
+/* ---------- the follower gate ----------
+   Two asks inside the card: the post link, then a follow. Same paper, same ink;
+   the follow button is the only new use of the accent. */
+
+.gate {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.gate-panel + .gate-panel {
+  margin-top: 4px;
+}
+
+.gate-step {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 7px;
+}
+
+.gate-label {
+  font-family: var(--sans);
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.gate-field {
+  display: flex;
+  gap: 8px;
+}
+
+.gate-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+
+.gate-input::placeholder {
+  color: #a49a8c;
+}
+
+.gate-input:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(27, 23, 18, 0.07);
+}
+
+.gate-input[aria-invalid="true"] {
+  border-color: var(--negative);
+  box-shadow: 0 0 0 3px rgba(168, 50, 43, 0.08);
+}
+
+.gate-go {
+  flex: none;
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--ink);
+  color: var(--surface);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+.gate-go:hover {
+  background: #2c251d;
+}
+
+.gate-go:active {
+  transform: scale(0.985);
+}
+
+.gate-error {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--negative);
+}
+
+.gate-note {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.gate-follow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: var(--r-md);
+  background: var(--accent);
+  color: #fffaf5;
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  transition: filter var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+.gate-follow:hover {
+  filter: brightness(1.08);
+}
+
+.gate-follow:active {
+  transform: scale(0.993);
+}
+
+.gate-follow svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.gate-skip {
+  margin-top: 9px;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.gate-skip:hover {
+  background: var(--raised);
+}
+
 /* The shelf board under the card. */
 .shelf-edge {
   height: 10px;
@@ -358,6 +513,12 @@ body.pub.accent-plum {
   }
   .res-title {
     font-size: 29px;
+  }
+  .gate-field {
+    flex-direction: column;
+  }
+  .gate-go {
+    width: 100%;
   }
   .actions {
     grid-template-columns: 1fr;

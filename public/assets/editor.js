@@ -38,6 +38,7 @@
     title: $("#mini-title"),
     desc: $("#mini-desc"),
     btn: $("#mini-btn"),
+    gate: $("#mini-gate"),
     count: $("#desc-count"),
   };
 
@@ -66,6 +67,8 @@
     const label = form.resource_label.value.trim();
     const accentInput = form.querySelector('input[name="accent"]:checked');
     const accent = accentInput ? accentInput.value : "ember";
+    const gateInput = form.querySelector('input[name="gate"]:checked');
+    const gate = gateInput ? gateInput.value : "follow";
     const handle = creatorHandle || readHandle();
     const name = creatorName || (handle ? "@" + handle : "");
 
@@ -88,6 +91,15 @@
       el.btn.textContent = label
         ? "Open " + label
         : "Open the " + (KIND_LABEL[kind] || "resource").toLowerCase();
+    }
+    if (el.gate) {
+      if (gate !== "follow") {
+        el.gate.textContent = "Direct link — the button opens the file";
+      } else if (!handle) {
+        el.gate.textContent = "Follower gate needs an X handle on your account";
+      } else {
+        el.gate.textContent = "Follower gate — paste the post link, then follow @" + handle;
+      }
     }
     if (el.count) el.count.textContent = String(form.description.value.length);
   }
@@ -137,6 +149,7 @@
       profile_url: form.profile_url.value.trim(),
       post_url: form.post_url.value.trim(),
       slug: form.slug ? form.slug.value.trim() : "",
+      gate: (form.querySelector('input[name="gate"]:checked') || {}).value || "follow",
       accent: (form.querySelector('input[name="accent"]:checked') || {}).value || "ember",
       status: (form.querySelector('input[name="status"]:checked') || {}).value || "live",
     };

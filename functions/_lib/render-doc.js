@@ -11,8 +11,8 @@ import { attr, escape } from "./http.js";
 import { head, icon } from "./ui.js";
 
 const NAV = [
-  { href: "/#how", label: "How it works" },
-  { href: "/#features", label: "Features" },
+  { href: "/#why", label: "Why it works" },
+  { href: "/#steps", label: "How it works" },
   { href: "/#analytics", label: "Analytics" },
 ];
 
@@ -69,13 +69,13 @@ function footer(user, shell) {
     <div class="foot-grid">
       <div class="foot-brand">
         <a class="brand" href="/">${icon("shelf", 17)}<span>Shelf</span></a>
-        <p>A small tool for handing out one file from one X post, and seeing how many people actually took it.</p>
+        <p>A follower gate for people who give things away on X: the link of the post they came from, a follow, then the file.</p>
       </div>
       <div>
         <h4>Product</h4>
         <ul>
-          <li><a href="/#how">How it works</a></li>
-          <li><a href="/#features">Features</a></li>
+          <li><a href="/#why">Why it works</a></li>
+          <li><a href="/#steps">How it works</a></li>
           <li><a href="/#analytics">Analytics</a></li>
         </ul>
       </div>
@@ -93,7 +93,7 @@ function footer(user, shell) {
       </div>
     </div>
     <div class="foot-base">
-      <span>© 2026 Shelf. Built for people who share files on X.</span>
+      <span>© 2026 Shelf. Built for people who grow on X by giving things away.</span>
       <span class="code">SH-1.0</span>
     </div>
   </div>

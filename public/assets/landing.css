@@ -285,8 +285,46 @@
   color: var(--ink-2);
 }
 
+/* the gate, shown inside the hero card */
+.stage-gate {
+  margin-top: 16px;
+  padding-top: 15px;
+  border-top: 1px dashed var(--line-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stage-gate-step {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.stage-gate-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.stage-gate-field {
+  margin-top: 2px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #a49a8c;
+}
+
 .stage-btn {
-  margin-top: 18px;
+  margin-top: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -343,8 +381,8 @@
 }
 
 .chip-b {
-  bottom: 26px;
-  right: 30px;
+  bottom: -6px;
+  right: 20px;
   animation-delay: 380ms;
 }
 
@@ -487,6 +525,239 @@
   }
 }
 
+/* Four steps: the first is the part everybody already does. */
+.steps-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-width: 1000px) {
+  .steps-4 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .steps-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- the mechanism ---------- */
+
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+.compare-col {
+  background: var(--surface);
+  padding: 26px 26px 30px;
+}
+
+.compare-hot {
+  background: var(--ember-wash);
+}
+
+.compare-tag {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 14px;
+}
+
+.compare-hot .compare-tag {
+  color: var(--ember-ink);
+}
+
+.compare-big {
+  font-family: var(--serif);
+  font-size: 25px;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin-bottom: 10px;
+  text-wrap: balance;
+}
+
+.compare-col p:last-child {
+  font-size: 14px;
+  line-height: 1.62;
+  color: var(--ink-2);
+}
+
+.why-notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 34px 32px;
+  margin-top: 42px;
+}
+
+.why-note h3 {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 7px;
+}
+
+.why-note p {
+  font-size: 14px;
+  line-height: 1.62;
+  color: var(--ink-2);
+}
+
+@media (max-width: 780px) {
+  .compare {
+    grid-template-columns: 1fr;
+  }
+  .why-notes {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+/* ---------- the honest example ---------- */
+
+.proof {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.proof-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: 0 14px 34px -26px rgba(27, 23, 18, 0.35);
+}
+
+.proof-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.proof-head .tag {
+  font-size: 10px;
+}
+
+.proof-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--line);
+  margin: 0;
+}
+
+.proof-cell {
+  background: var(--surface);
+  padding: 20px 14px 18px;
+}
+
+.proof-card .preview-note {
+  margin: 0;
+  padding: 12px 16px 14px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.proof-body h3 {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.018em;
+  margin-bottom: 12px;
+}
+
+.proof-body p {
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: var(--ink-2);
+}
+
+.proof-body p + p {
+  margin-top: 10px;
+}
+
+.proof-list {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.proof-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.proof-list svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--positive);
+}
+
+@media (max-width: 860px) {
+  .proof {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+/* ---------- objections ---------- */
+
+.objections {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+.objection {
+  background: var(--surface);
+  padding: 24px 24px 26px;
+}
+
+.objection h3 {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+}
+
+.objection p {
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: var(--ink-2);
+}
+
+@media (max-width: 700px) {
+  .objections {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- features ---------- */
 
 .features {
@@ -575,6 +846,16 @@
   border-radius: var(--r-sm);
   overflow: hidden;
   margin-bottom: 18px;
+}
+
+.kpis-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-width: 420px) {
+  .kpis-4 {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .kpi {

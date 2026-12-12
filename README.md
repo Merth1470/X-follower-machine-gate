@@ -1,11 +1,12 @@
 # Shelf
 
-One page per resource, made for people who hand out files on X.
+One page per resource, built to grow an X account from the things you give away.
 
 You already host the file somewhere — GitHub Releases, a bucket, a Notion page.
-Shelf gives it a calm public page with one button, a maker's mark, and honest
-counts of what visitors actually did. No file uploads, no follow checks, no X
-login.
+Shelf gives it a calm public page that asks visitors for two things: the link of
+the post they came from and a follow. Then it hands over the file. Sharing a post
+link tells X more than a like does, and the page keeps honest counts of what
+visitors actually did. No file uploads, no X login, no reader accounts.
 
 Built on Cloudflare Pages and Pages Functions. Vanilla HTML, CSS and JavaScript;
 no framework, no build step.
@@ -13,19 +14,28 @@ no framework, no build step.
 ## What it does
 
 - **Campaigns** — title, description, one external resource link, an optional X
-  profile and original post, and a link ending like `/c/claude-code-skill-pack`.
+  profile and original post, a link ending like `/c/claude-code-skill-pack`, and a
+  choice between the follower gate and a direct link.
 - **Public pages** — server-rendered, readable with JavaScript off, with the
-  creator's name and handle, an accent bar, and three possible actions.
+  creator's name and handle, an accent bar, and three possible actions. The direct
+  link is always in the page; with JavaScript on, the gate sits in front of it.
+- **The follower gate** — the page asks for the link of the post the visitor came
+  from, then opens X's own follow window (`x.com/intent/follow`), then unlocks the
+  file. The pasted link is checked to look like a post and then discarded; nothing
+  is sent to the server. No account, no sign-up, no waiting. A follow is never
+  verified, and the copy never claims one was.
 - **Tracked clicks** — the resource, the X profile and the original post all go
   through `/t/:slug/:kind`, which records the click and then redirects to a URL
   stored in the database. It never redirects to a URL from the query string.
-- **Analytics** — page views, downloads, profile taps, original-post clicks,
-  a 14-day chart, and every rate shown with the number it is divided by.
+- **Analytics** — page views, the two gate steps, downloads, profile taps,
+  original-post clicks, a 14-day chart, and every rate shown with the number it is
+  divided by.
 - **One account per deployment** — sign-up is open only while the database has
   no users, then closes. That account owns the shelf.
 
 Deliberately out of scope: follower verification, fake follow states, X OAuth,
-and any claim of guaranteed reach. Shelf is a signpost; it does not gate files.
+and any claim of guaranteed reach. The gate asks for a follow and says plainly
+that it cannot tell whether one happened.
 
 ## Analytics, stated plainly
 
@@ -35,13 +45,15 @@ identifier is stored in the browser.
 
 Every event is counted once per **visitor, campaign, UTC day and action**. A
 reload is not a second view; a second click on the same link that day is not a
-second click. Page views are recorded by a small beacon after the page paints,
-not by the HTML request, so link-preview crawlers and bots are not readers.
-Bots are also filtered by user agent.
+second click. The two gate steps are actions of their own and dedupe the same
+way. Page views are recorded by a small beacon after the page paints, not by the
+HTML request, so link-preview crawlers and bots are not readers. Bots are also
+filtered by user agent.
 
 Rates divide by **views**, and the dashboard prints that denominator on every
-row. "Any action" counts visitor-days that did at least one of the three clicks,
-not the sum of the three counts.
+row. The gate rows appear only when the gate is on. "Any action" counts
+visitor-days that did at least one of the three clicks, not the sum of the three
+counts.
 
 ## Files
 
@@ -51,12 +63,15 @@ not the sum of the three counts.
 | `functions/_lib/crypto.js` | PBKDF2 passwords, session tokens, visitor digest |
 | `functions/_lib/validate.js` | URL, handle and campaign validation |
 | `functions/_lib/render-*.js` | Marketing, legal, form, dashboard and campaign HTML |
-| `functions/api/` | Auth, campaigns, account, view beacon, stats |
+| `functions/api/` | Auth, campaigns, account, view and gate beacons, stats |
 | `functions/c/[slug].js` | Public campaign page (200 / 404 / 410) |
 | `functions/t/[slug]/[kind].js` | Tracked outbound redirects |
 | `functions/login/`, `functions/dashboard/`, `functions/account/` | App pages |
-| `assets/` | Styles, scripts and self-hosted fonts |
+| `public/` | The deploy root: only this folder is published |
+| `public/assets/` | Styles, scripts and self-hosted fonts |
+| `public/_headers` | Cache, `noindex` and security headers |
 | `migrations/0001_init.sql` | `users`, `sessions`, `campaigns`, `events` |
+| `migrations/0002_gate.sql` | adds the campaign `gate` column (`follow` or `off`) |
 | `scripts/e2e.mjs` | HTTP end-to-end suite |
 | `scripts/db-*.cjs` | Local D1 helpers (reset, inspect, clear events) |
 
@@ -68,7 +83,8 @@ Requirements: Node 20+ and a Cloudflare account only if you deploy.
 npm install -g wrangler      # or use npx wrangler
 cp .dev.vars.example .dev.vars
 npx wrangler d1 execute shelf --local --file migrations/0001_init.sql
-npx wrangler pages dev . --port 8800 --d1=DB
+npx wrangler d1 execute shelf --local --file migrations/0002_gate.sql
+npx wrangler pages dev public --port 8800 --d1=DB
 ```
 
 Open <http://127.0.0.1:8800>. On an empty database, `/login` shows the one-time
@@ -103,8 +119,9 @@ node scripts/e2e.mjs http://127.0.0.1:8800
 
 The suite covers signup and its validation, cross-origin writes, campaign
 validation (including private-IP and `javascript:` resources), public rendering,
-tracked redirects and open-redirect attempts, bot filtering, view deduplication,
-analytics denominators, editing, pause/resume, and deletion.
+the follower gate's two steps and its off switch, tracked redirects and
+open-redirect attempts, bot filtering, view deduplication, analytics
+denominators, editing, pause/resume, and deletion.
 
 ## Deploy
 
@@ -113,13 +130,14 @@ analytics denominators, editing, pause/resume, and deletion.
    ```bash
    npx wrangler d1 create shelf
    npx wrangler d1 execute shelf --remote --file migrations/0001_init.sql
+   npx wrangler d1 execute shelf --remote --file migrations/0002_gate.sql
    ```
 
 2. Create the Pages project and deploy:
 
    ```bash
    npx wrangler pages project create shelf
-   npx wrangler pages deploy .
+   npx wrangler pages deploy
    ```
 
 3. Add secrets under **Settings → Variables and secrets** (or with
@@ -132,7 +150,11 @@ analytics denominators, editing, pause/resume, and deletion.
 4. Open the deployed URL and complete the one-time setup. After that, sign-up is
    closed for the deployment.
 
-Pages Functions route automatically; there is no build output to configure.
+Pages Functions route automatically. Only `public/` is published — `wrangler pages
+deploy` does not honor a `.assetsignore` for Pages projects (that is a Workers
+static-assets feature), so the output directory has to be the only place public
+files live. Keep source, `wrangler.toml`, `.dev.vars`, `migrations/` and `scripts/`
+outside it.
 
 ## Behavior and security notes
 
@@ -151,6 +173,9 @@ Pages Functions route automatically; there is no build output to configure.
 - `/dashboard`, `/account` and `/login` are `noindex, nofollow, no-store`.
 - Public campaign pages are `no-store` so analytics and edits are never served
   from a stale cache.
+- The gate beacon (`POST /api/gate`) takes a slug and a step and nothing else. It
+  is same-origin and bot-filtered like the view beacon, and it records a follow
+  step as *reached*, never as *completed*.
 
 ## License
 

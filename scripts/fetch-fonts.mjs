@@ -1,5 +1,5 @@
 // One-off: download the latin woff2 files we self-host, then write @font-face CSS.
-// Run: node scripts/fetch-fonts.mjs   (fonts land in assets/fonts/)
+// Run: node scripts/fetch-fonts.mjs   (fonts land in public/assets/fonts/)
 import { writeFile, mkdir } from "node:fs/promises";
 
 const UA =
@@ -11,7 +11,7 @@ const families = [
   { css: "JetBrains+Mono:wght@400;500", family: "JetBrains Mono", slug: "jetbrains-mono" },
 ];
 
-await mkdir("assets/fonts", { recursive: true });
+await mkdir("public/assets/fonts", { recursive: true });
 const out = [];
 const seen = new Set();
 
@@ -37,7 +37,7 @@ for (const fam of families) {
     if (!seen.has(name)) {
       seen.add(name);
       const buf = Buffer.from(await (await fetch(src, { headers: { "User-Agent": UA } })).arrayBuffer());
-      await writeFile(`assets/fonts/${name}`, buf);
+      await writeFile(`public/assets/fonts/${name}`, buf);
       process.stdout.write(`saved ${name} (${buf.length} bytes)\n`);
     }
 
@@ -54,5 +54,5 @@ const face = (f) => `@font-face {
   unicode-range: ${f.range};
 }`;
 
-await writeFile("assets/fonts/fonts.css", out.map(face).join("\n\n") + "\n");
-process.stdout.write(`\nwrote assets/fonts/fonts.css (${out.length} faces)\n`);
+await writeFile("public/assets/fonts/fonts.css", out.map(face).join("\n\n") + "\n");
+process.stdout.write(`\nwrote public/assets/fonts/fonts.css (${out.length} faces)\n`);

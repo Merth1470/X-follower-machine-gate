@@ -1,6 +1,0 @@
-# Don't publish repo housekeeping to the site.
-README.md
-wrangler.toml
-.gitignore
-.assetsignore
-LICENSE
