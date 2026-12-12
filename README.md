@@ -156,6 +156,12 @@ static-assets feature), so the output directory has to be the only place public
 files live. Keep source, `wrangler.toml`, `.dev.vars`, `migrations/` and `scripts/`
 outside it.
 
+Deploy by direct upload. Do not connect this repository to a Cloudflare **Workers
+Build**: its build runs `npx wrangler deploy`, which fails on a Pages project with
+`Missing entry-point to Worker script or to assets directory` and turns a red check
+on every push. (Connecting the `shelf` Pages project itself to Git is a separate
+choice; the direct-upload path above is what this README assumes.)
+
 ## Behavior and security notes
 
 - One account per deployment. `POST /api/auth/signup` returns 409 once a user
