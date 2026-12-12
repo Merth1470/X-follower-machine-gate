@@ -1,0 +1,32 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), interest-cohort=()
+
+# HTML and functions set their own CSP, because campaign pages carry a
+# per-campaign accent class and the pages load a small script each.
+
+# Fonts never change once published, so they can be cached for a year.
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Styles and scripts keep their names between deploys, so they must revalidate.
+# An immutable cache here would strand returning visitors on an old stylesheet.
+/assets/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/api/*
+  Cache-Control: no-store
+
+/dashboard/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/account*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/login*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store

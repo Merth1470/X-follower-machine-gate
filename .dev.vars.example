@@ -1,0 +1,8 @@
+# Copy to .dev.vars for local development.
+# The real deploy sets these as Pages secrets.
+
+# Signs session cookies and salts anonymous visitor digests.
+SHELF_SECRET = "local-dev-secret-not-for-production"
+
+# Optional separate salt for visitor digests. Falls back to SHELF_SECRET.
+# VISITOR_SALT = ""

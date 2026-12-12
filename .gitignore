@@ -1,0 +1,15 @@
+node_modules/
+.wrangler/
+.playwright-mcp/
+.dev.vars
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log
+
+# Local screenshots from browser checks
+tmp-*.png
+shot-*.png

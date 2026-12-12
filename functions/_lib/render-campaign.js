@@ -1,0 +1,180 @@
+// HTML for the public campaign page and its states.
+// Server-rendered so the page is readable with JS off and previews well on X.
+
+import { attr, escape } from "./http.js";
+import { shortCode } from "./validate.js";
+import { head, icon } from "./ui.js";
+
+const KIND_LABEL = {
+  file: "File",
+  repo: "Repository",
+  prompts: "Prompts",
+  template: "Template",
+  guide: "Guide",
+  link: "Resource",
+};
+
+function layout({ title, description, og, body, canonical, robots, jsonLd = "", bodyClass = "pub" }) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+${head({ title, description, canonical, robots, og, jsonLd: jsonLd || undefined })}
+<link rel="stylesheet" href="/assets/campaign.css">
+</head>
+<body class="${bodyClass}">
+${body}
+<script src="/assets/pub.js" defer></script>
+</body>
+</html>`;
+}
+
+function initials(handle) {
+  const clean = String(handle || "").replace(/[^A-Za-z0-9_]/g, "");
+  return (clean.slice(0, 2) || "S").toUpperCase();
+}
+
+function shortHost(url) {
+  try {
+    const u = new URL(url);
+    return u.hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Render a live campaign.
+ * `slug` is needed for the tracked X links; profile/post go through /t/<slug>/<kind>
+ * so a click is counted before the visitor leaves.
+ */
+export function renderCampaign(campaign, { origin }) {
+  const kind = KIND_LABEL[campaign.resource_kind] || KIND_LABEL.link;
+  const canonical = `${origin}/c/${campaign.slug}`;
+  const code = shortCode(campaign.id);
+
+  const profileAction = campaign.profile_url
+    ? `<a class="act" href="/t/${attr(campaign.slug)}/profile" target="_blank" rel="noopener">
+         ${icon("user", 14)}<span>View profile on X</span>
+       </a>`
+    : "";
+
+  const postAction = campaign.post_url
+    ? `<a class="act" href="/t/${attr(campaign.slug)}/post" target="_blank" rel="noopener">
+         ${icon("external", 14)}<span>Original post</span>
+       </a>`
+    : "";
+
+  const avatar = campaign.avatar_url && /^https?:\/\//i.test(campaign.avatar_url)
+    ? `<img src="${attr(campaign.avatar_url)}" alt="" width="40" height="40" loading="lazy" referrerpolicy="no-referrer">`
+    : `<span class="avatar-fallback" aria-hidden="true">${escape(initials(campaign.handle))}</span>`;
+
+  const creatorName = campaign.display_name || campaign.handle || "Creator";
+
+  const creatorInner = `${avatar}
+      <span class="creator-who">
+        <span class="creator-name">${escape(creatorName)}${
+          campaign.handle ? `<span class="creator-verified" title="X account">${icon("check", 13)}</span>` : ""
+        }</span>
+        ${campaign.handle ? `<span class="creator-handle">@${escape(campaign.handle)}</span>` : ""}
+      </span>`;
+
+  const creator = campaign.profile_url
+    ? `<a class="creator" href="/t/${attr(campaign.slug)}/profile" rel="noopener">${creatorInner}</a>`
+    : `<div class="creator">${creatorInner}</div>`;
+
+  const actionLabel = campaign.resource_label
+    ? `Open ${escape(campaign.resource_label)}`
+    : `Open the ${escape(kind.toLowerCase())}`;
+
+  const body = `<div class="pub-wrap">
+    <div class="pub-body">
+      ${creator}
+
+      <main class="shelf">
+        <article class="res">
+          <div class="res-kind"><span class="dot" aria-hidden="true"></span><span class="tag">${escape(kind)}</span></div>
+          <h1 class="res-title">${escape(campaign.title)}</h1>
+          ${campaign.description ? `<p class="res-desc">${escape(campaign.description)}</p>` : ""}
+          <a class="res-act" href="/t/${attr(campaign.slug)}/resource" target="_blank" rel="noopener">
+            ${icon("download", 16)}${actionLabel}
+          </a>
+          <p class="res-meta">Opens on ${escape(campaign.resource_host || shortHost(campaign.resource_url) || "the creator's site")} in a new tab</p>
+        </article>
+        <div class="shelf-edge" aria-hidden="true"></div>
+      </main>
+
+      ${profileAction || postAction ? `<div class="actions">${profileAction}${postAction}</div>` : ""}
+    </div>
+
+    <footer class="pub-foot">
+      <a href="/">${icon("shelf", 14)}<span>Made with Shelf</span></a>
+      <span class="code">${escape(code)}</span>
+    </footer>
+  </div>`;
+
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: campaign.title,
+    description: campaign.description || undefined,
+    url: canonical,
+    author: campaign.handle
+      ? { "@type": "Person", identifier: campaign.handle, url: campaign.profile_url || undefined }
+      : undefined,
+  }).replace(/</g, "\\u003c");
+
+  const og = [
+    `<meta property="og:type" content="article">`,
+    `<meta property="og:title" content="${attr(campaign.title)}">`,
+    `<meta property="og:url" content="${attr(canonical)}">`,
+    campaign.description
+      ? `<meta property="og:description" content="${attr(campaign.description.slice(0, 200))}">`
+      : "",
+    `<meta name="twitter:card" content="summary">`,
+    campaign.handle ? `<meta name="twitter:creator" content="@${attr(campaign.handle)}">` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const accent = ["ember", "moss", "slate", "plum"].includes(campaign.accent) ? campaign.accent : "ember";
+
+  return layout({
+    title: `${campaign.title}${campaign.handle ? ` — by @${campaign.handle}` : ""}`,
+    description: campaign.description || `${campaign.title}, shared by @${campaign.handle || "a creator"}.`,
+    canonical,
+    og,
+    jsonLd,
+    bodyClass: `pub accent-${accent}`,
+    body,
+  });
+}
+
+export function renderNotFound(origin) {
+  return layout({
+    title: "Page not found — Shelf",
+    description: "This campaign is not available.",
+    robots: "noindex, nofollow",
+    body: `<div class="pub-wrap">
+      <main class="state-card">
+        <h1>This page isn't here</h1>
+        <p>The campaign may have been removed, or the link is incomplete. Check the link you were given.</p>
+        <a class="btn" href="${attr(origin)}/">Go to Shelf</a>
+      </main>
+    </div>`,
+  });
+}
+
+export function renderExpired(origin) {
+  return layout({
+    title: "Campaign ended — Shelf",
+    description: "This campaign is no longer live.",
+    robots: "noindex, nofollow",
+    body: `<div class="pub-wrap">
+      <main class="state-card">
+        <h1>This campaign has ended</h1>
+        <p>The creator has taken this resource page down. Nothing else is affected.</p>
+        <a class="btn btn-quiet" href="${attr(origin)}/">Go to Shelf</a>
+      </main>
+    </div>`,
+  });
+}
