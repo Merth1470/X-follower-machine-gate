@@ -13,11 +13,11 @@ Shelf is a follower gate for people who grow on X by giving things away. Creator
 - Indie builders, educators, and designers sharing templates, prompts, or guides
 
 ## Key pages
-- https://shelf-72m.pages.dev/ — landing page: how the follower gate works
-- https://shelf-72m.pages.dev/pricing — pricing and plans
-- https://shelf-72m.pages.dev/articles/follower-gate-grow-on-x — guide: growing on X with a follower gate
-- https://shelf-72m.pages.dev/privacy — what is and isn't stored
-- https://shelf-72m.pages.dev/terms — terms of use
+- [Landing page](https://shelf-72m.pages.dev/) — how the follower gate works
+- [Pricing](https://shelf-72m.pages.dev/pricing) — pricing and plans
+- [Guide: growing on X with a follower gate](https://shelf-72m.pages.dev/articles/follower-gate-grow-on-x)
+- [Privacy](https://shelf-72m.pages.dev/privacy) — what is and isn't stored
+- [Terms](https://shelf-72m.pages.dev/terms) — terms of use
 
 ## How it works
 1. Creator makes something valuable for a current trend and hosts it anywhere (GitHub, a bucket, Dropbox, their own server)
@@ -27,7 +27,7 @@ Shelf is a follower gate for people who grow on X by giving things away. Creator
 5. Dashboard shows views, pastes, follows opened, and downloads — every rate divided by views
 
 ## Contact
-- hello@example.com
+- [hello@example.com](mailto:hello@example.com)
 `;
   return new Response(body, {
     status: 200,
