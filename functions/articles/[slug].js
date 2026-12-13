@@ -56,7 +56,9 @@ export async function onRequestGet({ params, env }) {
   if (!article) return page(renderNotFound(), 404);
 
   const { frontmatter, body } = readFrontmatterAndBody(article);
-  const bodyHtml = markdownToHtml(body);
+  // Strip the leading H1 from the markdown body — the template already renders
+  // the article title as H1, so a second one would be a duplicate heading.
+  const bodyHtml = markdownToHtml(body).replace(/^<h1>.*<\/h1>\n?/, "");
 
   const canonical = `https://shelf-72m.pages.dev/articles/${slug}`;
   const title = frontmatter.title || "Article — Shelf";
