@@ -30,7 +30,7 @@ export async function onRequestGet({ request, env }) {
         </div>
         <div class="camp-url"><time>${escape(a.date)}</time> · ${a.tags.map((t) => escape(t)).join(", ")}</div>
       </div>
-      <p class="muted small" style="margin-top:8px">${escape(a.description)}</p>
+      <p class="muted small mt-8">${escape(a.description)}</p>
     </article>`,
   ).join("");
 
@@ -39,7 +39,7 @@ export async function onRequestGet({ request, env }) {
   <h1>Writing</h1>
   <p class="muted small">Short pieces about growing on X, the follower gate, and honest analytics.</p>
   ${list}
-  <p class="muted small" style="margin-top:24px"><a href="/">← Back to Shelf</a></p>
+  <p class="muted small mt-24"><a href="/">← Back to Shelf</a></p>
 </main>
 `;
 
