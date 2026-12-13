@@ -16,18 +16,14 @@ const body = `
     <tbody>
       <tr>
         <td><strong>Free</strong></td>
-        <td>$0 / deployment</td>
+        <td>$0</td>
         <td>1 account, unlimited campaigns</td>
-        <td>Follower gate on/off switch, custom slug, dashboard analytics, CSV-ready rates</td>
-      </tr>
-      <tr>
-        <td><strong>Supporter</strong></td>
-        <td>$9 / month (billed annually)</td>
-        <td>1 account, unlimited campaigns</td>
-        <td>Everything in Free, plus custom accent colour, priority support, early access to new gate steps</td>
+        <td>Follower gate on/off switch, custom slug, dashboard analytics</td>
       </tr>
     </tbody>
   </table>
+
+  <p class="muted small">There is no paid tier. Nothing on this site is behind a payment.</p>
 
   <div class="stack-sm">
     <p class="muted small">Resources stay where you host them — Shelf never stores or copies your files.</p>
@@ -41,7 +37,7 @@ const og = [
   `<meta property="og:type" content="website">`,
   `<meta property="og:title" content="Pricing — Shelf">`,
   `<meta property="og:url" content="${attr(canonical)}">`,
-  `<meta property="og:description" content="One account per deployment. Free plan with follower gate, custom slug, and dashboard analytics. Supporter plan adds custom accents and priority support.">`,
+  `<meta property="og:description" content="One account per deployment. Free plan with follower gate, custom slug, and dashboard analytics. No paid tier.">`,
   `<meta property="og:image" content="https://shelf-72m.pages.dev/assets/og-image.svg">`,
   `<meta property="og:image:width" content="1200">`,
   `<meta property="og:image:height" content="630">`,
@@ -52,8 +48,15 @@ const jsonLd = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "Product",
   name: "Shelf",
-  description: "Follower gate for X creators. Free plan with follower gate, custom slug, dashboard analytics. Supporter plan adds custom accent colour and priority support.",
+  description: "Follower gate for X creators. Free, with follower gate, custom slug and dashboard analytics.",
   url: canonical,
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+    availability: "https://schema.org/InStock",
+    url: canonical,
+  },
 }).replace(/</g, "\\u003c");
 
 export async function onRequestGet({ request, env }) {
