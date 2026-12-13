@@ -164,6 +164,7 @@ export function renderCampaign(campaign, { origin }) {
       : undefined,
   }).replace(/</g, "\\u003c");
 
+  const ogImage = `${origin}/assets/og-image.svg`;
   const og = [
     `<meta property="og:type" content="article">`,
     `<meta property="og:title" content="${attr(campaign.title)}">`,
@@ -171,7 +172,11 @@ export function renderCampaign(campaign, { origin }) {
     campaign.description
       ? `<meta property="og:description" content="${attr(campaign.description.slice(0, 200))}">`
       : "",
-    `<meta name="twitter:card" content="summary">`,
+    `<meta property="og:image" content="${attr(ogImage)}">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta name="twitter:image" content="${attr(ogImage)}">`,
     campaign.handle ? `<meta name="twitter:creator" content="@${attr(campaign.handle)}">` : "",
   ]
     .filter(Boolean)

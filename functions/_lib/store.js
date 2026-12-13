@@ -96,6 +96,13 @@ export async function updateProfile(env, userId, { handle, displayName, avatarUr
 
 const CAMPAIGN_COLS = `id, user_id, slug, title, description, resource_url, resource_label,
   resource_kind, profile_url, post_url, gate, accent, status, created_at, updated_at`;
+export async function listAllCampaigns(env) {
+  const { results } = await db(env)
+    .prepare(`SELECT id, slug, title, status, updated_at FROM campaigns ORDER BY created_at DESC`)
+    .all();
+  return results || [];
+}
+
 export async function listCampaigns(env, userId) {
   const { results } = await db(env)
     .prepare(`SELECT ${CAMPAIGN_COLS} FROM campaigns WHERE user_id = ? ORDER BY created_at DESC`)

@@ -4,6 +4,7 @@
 
 import { icon } from "./ui.js";
 import { doc } from "./render-doc.js";
+import { attr } from "./http.js";
 
 const STEPS = [
   {
@@ -75,9 +76,10 @@ function chartBars() {
   }).join("");
 }
 
-export function landing({ user }) {
+export function landing({ user, origin }) {
   const cta = user ? "/dashboard" : "/login";
   const ctaLabel = user ? "Open dashboard" : "Build your first gate";
+  const canonical = `${origin}/`;
 
   const body = `<main>
   <section class="hero">
@@ -332,9 +334,23 @@ export function landing({ user }) {
     name: "Shelf",
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
+    url: canonical,
     description:
       "A follower gate for X creators: readers paste the link of the post they came from, follow, and then get the file. Views, pastes, follows and downloads are counted with stated denominators.",
   }).replace(/</g, "\\u003c");
+
+  const og = [
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:title" content="Shelf — grow on X with the follower gate">`,
+    `<meta property="og:url" content="${attr(canonical)}">`,
+    `<meta property="og:description" content="Readers paste the link of the post they came from, follow, and get the file. Copying a post link is the signal X weights hardest, and every step is counted.">`,
+    `<meta property="og:image" content="${attr(`${origin}/assets/og-image.svg`)}">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta name="twitter:site" content="@shelf">`,
+    `<meta name="twitter:image" content="${attr(`${origin}/assets/og-image.svg`)}">`,
+  ].join("\n");
 
   return doc({
     title: "Shelf — grow on X with the follower gate",
@@ -344,5 +360,7 @@ export function landing({ user }) {
     body,
     scripts: ["/assets/landing.js"],
     jsonLd,
+    canonical,
+    og,
   });
 }

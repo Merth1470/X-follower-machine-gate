@@ -13,5 +13,6 @@ export async function onRequestGet({ request, env }) {
   } catch {
     /* a database blip must not take the front page down */
   }
-  return page(landing({ user }));
+  const origin = new URL(request.url).origin;
+  return page(landing({ user, origin }));
 }

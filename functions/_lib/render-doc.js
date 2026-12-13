@@ -14,6 +14,7 @@ const NAV = [
   { href: "/#why", label: "Why it works" },
   { href: "/#steps", label: "How it works" },
   { href: "/#analytics", label: "Analytics" },
+  { href: "/articles", label: "Writing" },
 ];
 
 function topbar(user, shell) {
@@ -82,6 +83,13 @@ function footer(user, shell) {
       <div>
         <h4>Account</h4>
         <ul>${accountLinks}</ul>
+      </div>
+      <div>
+        <h4>Writing</h4>
+        <ul>
+          <li><a href="/articles">All articles</a></li>
+          <li><a href="/articles/follower-gate-grow-on-x">The follower gate</a></li>
+        </ul>
       </div>
       <div>
         <h4>More</h4>
