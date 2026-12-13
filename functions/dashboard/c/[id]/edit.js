@@ -39,7 +39,7 @@ export async function onRequestGet({ request, env, params }) {
         shell: "app",
         styles: ["/assets/app.css"],
         body: `<main class="app"><div class="empty">
-          <h3>That campaign isn't here</h3>
+          <h1>That campaign isn't here</h1>
           <p>It may have been deleted, or the link belongs to a different account.</p>
           <a class="btn" href="/dashboard">Back to your shelf</a>
         </div></main>`,

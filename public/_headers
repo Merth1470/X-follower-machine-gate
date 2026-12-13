@@ -19,11 +19,17 @@
 /api/*
   Cache-Control: no-store
 
+/sitemap.xml
+  Cache-Control: public, max-age=3600, must-revalidate
+
 /robots.txt
   Cache-Control: public, max-age=86400, must-revalidate
 
-/sitemap.xml
-  Cache-Control: public, max-age=3600, must-revalidate
+/llms.txt
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/pricing*
+  Cache-Control: public, max-age=0, must-revalidate
 
 /dashboard/*
   X-Robots-Tag: noindex, nofollow

@@ -1,5 +1,3 @@
-@import url("fonts/fonts.css");
-
 /* ==========================================================================
    Shelf — design tokens
    World: paper, ink, and a shelf of things you hand out.
@@ -16,7 +14,7 @@
   /* Ink */
   --ink: #1b1712;
   --ink-2: #554d42;
-  --ink-3: #7b7266;
+  --ink-3: #5a5248;
 
   /* Lines */
   --line: rgba(27, 23, 18, 0.1);

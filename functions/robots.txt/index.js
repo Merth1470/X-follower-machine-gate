@@ -1,23 +1,49 @@
-// /robots.txt — guide crawlers to public pages, keep app routes out.
+// /robots.txt — crawling policy for search engines and AI agents.
+// Search-discovery bots are allowed on public pages. Model-training bots
+// are disallowed from private app routes. See ai-seo skill for the rationale.
 import { page } from "../_lib/http.js";
 
 export async function onRequestGet() {
   const body = `# Shelf crawling policy
 
-# Public pages — crawlable and indexable
-Allow: /
+User-agent: *
 Allow: /c/
 Allow: /privacy
 Allow: /terms
-
-# App routes — not for search engines
+Allow: /assets/
 Disallow: /dashboard
 Disallow: /account
 Disallow: /login
 Disallow: /api
 
-# Static assets
-Allow: /assets/
+# AI search-discovery bots (cited in answers) — full access to public pages
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+# Model-training bots — keep off private routes; public pages remain indexed
+User-agent: GPTBot
+Disallow: /dashboard
+Disallow: /account
+Disallow: /login
+Disallow: /api
+
+User-agent: ClaudeBot
+Disallow: /dashboard
+Disallow: /account
+Disallow: /login
+Disallow: /api
+
+User-agent: Google-Extended
+Disallow: /dashboard
+Disallow: /account
+Disallow: /login
+Disallow: /api
 
 Sitemap: https://shelf-72m.pages.dev/sitemap.xml
 `;

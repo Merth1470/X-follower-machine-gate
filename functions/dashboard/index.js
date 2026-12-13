@@ -88,7 +88,7 @@ export async function onRequestGet({ request, env }) {
         .map((c) => campaignRow(c, stats.get(c.id) || empty))
         .join("")}</div>`
     : `<div class="empty">
-        <h3>No campaigns yet</h3>
+        <h2>No campaigns yet</h2>
         <p>A campaign is one page that hands out one resource. Start with the file you most often send people to.</p>
         <a class="btn" href="/dashboard/new">${icon("plus", 15)}Create your first campaign</a>
       </div>`;

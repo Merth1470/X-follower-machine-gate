@@ -44,6 +44,7 @@ export function head({ title, description, canonical, robots, og, jsonLd }) {
     '<meta name="theme-color" content="#f6f3ec">',
     canonical ? `<link rel="canonical" href="${canonical}">` : "",
     '<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">',
+    '<link rel="stylesheet" href="/assets/fonts/fonts.css">',
     '<link rel="stylesheet" href="/assets/site.css">',
     og || "",
     jsonLd ? `<script type="application/ld+json">${jsonLd}</script>` : "",
