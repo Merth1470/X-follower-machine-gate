@@ -180,7 +180,7 @@ body.pub.accent-plum {
   line-height: 1.04;
   letter-spacing: -0.015em;
   color: var(--ink);
-  text-wrap: balance;
+  text-wrap: pretty;
   overflow-wrap: break-word;
 }
 

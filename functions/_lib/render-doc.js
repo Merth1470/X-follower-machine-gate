@@ -73,7 +73,7 @@ function footer(user, shell) {
         <p>A follower gate for people who give things away on X: the link of the post they came from, a follow, then the file.</p>
       </div>
       <div>
-        <h4>Product</h4>
+        <h2>Product</h2>
         <ul>
           <li><a href="/#why">Why it works</a></li>
           <li><a href="/#steps">How it works</a></li>
@@ -81,18 +81,18 @@ function footer(user, shell) {
         </ul>
       </div>
       <div>
-        <h4>Account</h4>
+        <h2>Account</h2>
         <ul>${accountLinks}</ul>
       </div>
       <div>
-        <h4>Writing</h4>
+        <h2>Writing</h2>
         <ul>
           <li><a href="/articles">All articles</a></li>
           <li><a href="/articles/follower-gate-grow-on-x">The follower gate</a></li>
         </ul>
       </div>
       <div>
-        <h4>More</h4>
+        <h2>More</h2>
         <ul>
           <li><a href="/privacy">Privacy</a></li>
           <li><a href="/terms">Terms</a></li>

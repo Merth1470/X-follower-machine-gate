@@ -44,6 +44,8 @@ export function head({ title, description, canonical, robots, og, jsonLd }) {
     '<meta name="theme-color" content="#f6f3ec">',
     canonical ? `<link rel="canonical" href="${canonical}">` : "",
     '<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">',
+    '<link rel="preload" href="/assets/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>',
+    '<link rel="preload" href="/assets/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>',
     '<link rel="stylesheet" href="/assets/fonts/fonts.css">',
     '<link rel="stylesheet" href="/assets/site.css">',
     og || "",

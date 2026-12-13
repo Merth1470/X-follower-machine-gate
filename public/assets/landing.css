@@ -16,13 +16,13 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(246, 243, 236, 0.86);
-  backdrop-filter: saturate(150%) blur(12px);
+  background: rgba(246, 243, 236, 0.96);
   border-bottom: 1px solid transparent;
   transition: border-color var(--t-med) var(--ease);
 }
 
 .topbar[data-stuck="true"] {
+  background: var(--paper);
   border-bottom-color: var(--line);
 }
 
@@ -125,7 +125,7 @@
   font-size: clamp(40px, 5.6vw, 62px);
   line-height: 0.99;
   letter-spacing: -0.024em;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .hero h1 em {
@@ -320,7 +320,7 @@
   background: var(--surface);
   font-family: var(--mono);
   font-size: 11px;
-  color: #a49a8c;
+  color: var(--ink-3);
 }
 
 .stage-btn {
@@ -417,6 +417,32 @@
   border-top: 1px solid var(--line);
 }
 
+/* Sections below the fold are laid out when they come near the viewport
+   instead of all at once during load. Each reserved height is the measured
+   border-box height of that section at the two layout widths below, so a
+   section never changes size as it arrives (which would show as a shift).
+   Once a section has rendered, `auto` replaces the figure with its real one. */
+.section,
+.closing {
+  content-visibility: auto;
+}
+
+#why { contain-intrinsic-size: auto 666px; }
+#proof { contain-intrinsic-size: auto 646px; }
+#steps { contain-intrinsic-size: auto 630px; }
+#analytics { contain-intrinsic-size: auto 589px; }
+#questions { contain-intrinsic-size: auto 699px; }
+.closing { contain-intrinsic-size: auto 434px; }
+
+@media (max-width: 900px) {
+  #why { contain-intrinsic-size: auto 1082px; }
+  #proof { contain-intrinsic-size: auto 879px; }
+  #steps { contain-intrinsic-size: auto 1287px; }
+  #analytics { contain-intrinsic-size: auto 1040px; }
+  #questions { contain-intrinsic-size: auto 1147px; }
+  .closing { contain-intrinsic-size: auto 447px; }
+}
+
 .section-head {
   display: flex;
   align-items: baseline;
@@ -432,7 +458,7 @@
   line-height: 1.06;
   letter-spacing: -0.02em;
   max-width: 18ch;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .section-kicker {
@@ -583,7 +609,7 @@
   letter-spacing: -0.015em;
   color: var(--ink);
   margin-bottom: 10px;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .compare-col p:last-child {
@@ -989,7 +1015,7 @@
   font-size: clamp(30px, 4.4vw, 48px);
   line-height: 1.02;
   letter-spacing: -0.024em;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .closing p {
@@ -1014,8 +1040,8 @@
 
 .foot-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
-  gap: 40px;
+  grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr));
+  gap: 32px;
 }
 
 .foot-brand p {
@@ -1026,14 +1052,15 @@
   color: var(--ink-3);
 }
 
-.foot h4 {
+.foot h2 {
   font-family: var(--mono);
   font-size: 10.5px;
   font-weight: 500;
   letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--ink-3);
-  margin-bottom: 12px;
+  margin: 0 0 12px;
+  line-height: 1.4;
 }
 
 .foot ul {
